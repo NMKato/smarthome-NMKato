@@ -40,7 +40,7 @@ struct BoxViewDevice: View {
                    .scaleEffect(0.8)
            }
            .padding(.horizontal, 20)
-           .padding(.vertical, 15)
+           .padding(.vertical, 12)
            .background(Color.white)
            .cornerRadius(16)
            .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
@@ -49,6 +49,7 @@ struct BoxViewDevice: View {
                RoundedRectangle(cornerRadius: 16)
                    .stroke(Color.purple, lineWidth: 1)
            )
+           .frame(width: 350, height: 70)
            .padding(5)
            .onTapGesture {
                onTap()

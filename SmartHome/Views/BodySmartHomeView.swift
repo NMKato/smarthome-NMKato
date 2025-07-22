@@ -16,7 +16,7 @@ struct BodySmartHomeView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: 0) {
                 ForEach(Array(deviceList.enumerated()), id: \.offset) { index, device in
                     BoxViewDevice(
                         
