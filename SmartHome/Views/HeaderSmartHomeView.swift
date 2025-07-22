@@ -9,7 +9,7 @@ import SwiftUI
 
 struct HeaderSmartHomeView: View {
     @State var imputText: String = ""
-    @State private var deviceList:[Devices] = []
+    @Binding  var deviceList:[Devices] 
     @State private var selectedTypes: String = "Licht"
     @State private var inputRoom: String = ""
     let deviceTypes = ["Licht","Heizung","Türschloss"]
@@ -19,87 +19,80 @@ struct HeaderSmartHomeView: View {
         
         
         
-        ZStack {
-            Color.backgroundLight
-                .ignoresSafeArea()
-            VStack(alignment: .leading) {
-                HStack {
-                    Text("Smart Home")
-                        .font(.title)
+        
+        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                
+                // Reihe 1: Überschriften
+                GridRow {
+                    Text("+ Neues Gerät Hinzufügen")
+                        .font(.caption)
+                        .frame(width: 200, alignment: .leading)
+                        .gridColumnAlignment(.leading)
                     
-                    Text("...Design your Life")
-                        .font(.callout)
-                        .foregroundColor(.blue)
-                        
+                    Text("Geräte type wählen")
+                        .font(.caption)
+                        .frame(width: 120, alignment: .center)
+                     
                 }
-                HStack {
-                    
-                    TextField("Gerätenamen..",text: $imputText)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .frame(width: 250, height: 27)
-                        .foregroundColor(.white)
-                    VStack(alignment: .leading, spacing: 0) {
-                        
-                        
-                        ScrollView(.vertical,showsIndicators: false) {
-                            
-                            VStack() {
-                                
-                                ForEach(deviceTypes, id: \.self) { type in
-                                    Text(type)
-                                        .padding(8)
-                                    
-                                        .cornerRadius(8)
-                                        .onTapGesture { selectedTypes = type
-                                            
-                                        }
-                                }
-                            }
-                        }
-                        .frame(width: 120,height: 33)
-                        .background()
-                        .cornerRadius(4)
-                    }
-                    //    Divider()
-                    
-                }
-                HStack() {
-                    TextField("Geräteraum..", text: $inputRoom)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: 250, )
-                    ZStack {
-                        VStack(alignment: .leading, spacing: 0) {
-                            
-                            
-                            
-                            
-                            Button() {
-                                print("Hinzufügen")
-                            }label: {
-                                
-                                
-                                Text("Hinzufügen")
-                                    .frame(width: 120,height: 33)
-                                    .background()
-                                    .cornerRadius(4)
-                                    
-                            }
-                        }
-                    }
-                }
-                VStack{
-                Text("______________________________________________________")
-                        .foregroundColor(.primary)
-                        .font(.footnote)
-                        .shadow(radius: 5)
-                }
+                // Reihe 2: TextField + Picker
+                   GridRow {
+                       TextField("Gerätename...", text: $imputText)
+                           .textFieldStyle(RoundedBorderTextFieldStyle())
+                           .frame(width: 200, height: 27)
+                       
+                       Picker("Type", selection: $selectedTypes) {
+                           ForEach(deviceTypes, id: \.self) { type in
+                               Text(type).tag(type)
+                           }
+                       }
+                       .pickerStyle(MenuPickerStyle())  // ✅ Viel schneller!
+                       .frame(width: 120, height: 38)
+                       .background()
+                       .cornerRadius(8)
+                   }
+                   
+                   // Reihe 3: Raum + Button
+                   GridRow {
+                       TextField("Geräteraum...", text: $inputRoom)
+                           .textFieldStyle(.roundedBorder)
+                           .frame(width: 200, height: 27)
+                       
+                       Button {
+                           print("Hinzufügen")
+                           
+                           let newDevice = Devices(
+                               name: imputText,
+                               type: selectedTypes,
+                               room: inputRoom,
+                               isOn: false
+                           )
+                           
+                           deviceList.append(newDevice)
+                           
+                           imputText = ""
+                           inputRoom = ""
+                       } label: {
+                           Text("Hinzufügen")
+                               .frame(width: 120, height: 33)
+                               .background(Color.blue)
+                               .foregroundColor(.white)
+                               .cornerRadius(4)
+                       }
+                   }
+               }
+            .frame(width: 385, height: 200)
+            .background(Color.mainBackgroung)
+            .cornerRadius(8)
+            .shadow(radius: 4)
             
-            }
             
-        }
+           
+        
+        
     }
 }
-
+/*
 #Preview {
     HeaderSmartHomeView()
 }
+*/

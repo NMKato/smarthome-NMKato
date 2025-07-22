@@ -38,7 +38,6 @@ struct BoxViewDevice: View {
                
                // Toggle Switch rechts
                Toggle("", isOn: $isOn)
-                   .toggleStyle(SwitchToggleStyle())
                    .scaleEffect(0.8)
            }
            .padding(.horizontal, 20)
@@ -51,11 +50,13 @@ struct BoxViewDevice: View {
                RoundedRectangle(cornerRadius: 16)
                    .stroke(Color.purple, lineWidth: 1)
            )
-           .padding()
+           .padding(5)
        }
         
    }
-        
+#Preview {
+    BoxViewDevice( deviceName: "wohnzimmer", deviceType: "Licht")
+}
             
     
 

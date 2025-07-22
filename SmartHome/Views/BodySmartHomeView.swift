@@ -9,14 +9,23 @@ import SwiftUI
 
 struct BodySmartHomeView: View {
    
-    @State private var deviceList: [Devices] = []
+    @Binding  var deviceList: [Devices]
     
     
     var body: some View {
-        BoxViewDevice(deviceName: "Wohnzimmer", deviceType: "Licht")
+        ScrollView {
+            VStack(spacing: 12) {
+                ForEach(deviceList.prefix(3)) {
+                    device in BoxViewDevice(deviceName: device.name,
+                                            deviceType: device.type)
+                }
+            }
+            .padding()
+        }
     }
 }
-
+/*
 #Preview {
     BodySmartHomeView()
 }
+*/
