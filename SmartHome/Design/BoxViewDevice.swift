@@ -8,28 +8,27 @@
 import SwiftUI
 
 struct BoxViewDevice: View {
-    @State private var isOn: Bool = false
-      let deviceName: String
-      let deviceType: String
    
+    @Binding var device: Devices
+    let onTap: () -> Void
    //     let item: BoxViewDevice
         
     var body: some View {
            HStack(spacing: 15) {
                // Icon links
-               Image(systemName: "lightbulb.fill")
+               Image(systemName: device.iconData.icon)
+                   .foregroundColor(device.iconData.color)
                    .font(.title2)
-                   .foregroundColor(.black)
                    .frame(width: 30)
                
                // Text in der Mitte
                VStack(alignment: .leading, spacing: 2) {
-                   Text(deviceName)
+                   Text(device.name)
                        .font(.headline)
                        .fontWeight(.medium)
                        .foregroundColor(.black)
                    
-                   Text(deviceType)
+                   Text(device.type)
                        .font(.subheadline)
                        .foregroundColor(.gray)
                }
@@ -37,7 +36,7 @@ struct BoxViewDevice: View {
                Spacer()
                
                // Toggle Switch rechts
-               Toggle("", isOn: $isOn)
+               Toggle("", isOn: $device.isOn)
                    .scaleEffect(0.8)
            }
            .padding(.horizontal, 20)
@@ -51,13 +50,17 @@ struct BoxViewDevice: View {
                    .stroke(Color.purple, lineWidth: 1)
            )
            .padding(5)
+           .onTapGesture {
+               onTap()
+           }
        }
         
    }
+/*
 #Preview {
     BoxViewDevice( deviceName: "wohnzimmer", deviceType: "Licht")
 }
             
-    
+    */
 
 

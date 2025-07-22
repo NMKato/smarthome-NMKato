@@ -8,24 +8,34 @@
 import SwiftUI
 
 struct BodySmartHomeView: View {
-   
+    
+    
     @Binding  var deviceList: [Devices]
+    let onDeviceSelect: (UUID) -> Void
     
     
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                ForEach(deviceList.prefix(3)) {
-                    device in BoxViewDevice(deviceName: device.name,
-                                            deviceType: device.type)
+                ForEach(Array(deviceList.enumerated()), id: \.offset) { index, device in
+                    BoxViewDevice(
+                        
+                        device: $deviceList[index],
+                        onTap: {
+                            onDeviceSelect(device.id)
+                            
+                            
+                        }
+                    )
                 }
+                
+                .padding()
             }
-            .padding()
         }
     }
 }
-/*
-#Preview {
-    BodySmartHomeView()
-}
-*/
+    /*
+     #Preview {
+     BodySmartHomeView()
+     }
+     */

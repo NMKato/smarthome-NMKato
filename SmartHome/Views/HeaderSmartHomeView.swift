@@ -12,7 +12,7 @@ struct HeaderSmartHomeView: View {
     @Binding  var deviceList:[Devices] 
     @State private var selectedTypes: String = "Licht"
     @State private var inputRoom: String = ""
-    let deviceTypes = ["Licht","Heizung","Türschloss"]
+    let deviceTypes = ["Licht","Heizung","Türschloss","Garage"]
     
     
     var body: some View {
@@ -43,12 +43,19 @@ struct HeaderSmartHomeView: View {
                        Picker("Type", selection: $selectedTypes) {
                            ForEach(deviceTypes, id: \.self) { type in
                                Text(type).tag(type)
+                                   .foregroundColor(.dark01)
+                                   .font(.callout)
                            }
                        }
-                       .pickerStyle(MenuPickerStyle())  // ✅ Viel schneller!
+                       .pickerStyle(WheelPickerStyle())
                        .frame(width: 120, height: 38)
-                       .background()
+                       .background(Color.white)
                        .cornerRadius(8)
+                       .shadow(radius: 4)
+                       .overlay(
+                           RoundedRectangle(cornerRadius: 8)
+                               .stroke(Color.blue, lineWidth: 1)
+                       )
                    }
                    
                    // Reihe 3: Raum + Button
@@ -77,6 +84,7 @@ struct HeaderSmartHomeView: View {
                                .background(Color.blue)
                                .foregroundColor(.white)
                                .cornerRadius(4)
+                               .shadow(radius: 4)
                        }
                    }
                }

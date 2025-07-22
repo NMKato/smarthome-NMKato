@@ -27,7 +27,7 @@ struct MainPageView: View {
                         
                         Text("...Design your Life")
                             .font(.callout)
-                            .foregroundColor(.black)
+                            
                         
                     }
                     
@@ -38,9 +38,16 @@ struct MainPageView: View {
                
                 HeaderSmartHomeView(deviceList: $sharedDeviceList)
                 
-                BodySmartHomeView(deviceList: $sharedDeviceList)
+                BodySmartHomeView(
+                    deviceList: $sharedDeviceList,
+                    onDeviceSelect: { deviceID in
+                        print("Gerät ausgewählt: \(deviceID)")
+                    }
+                )
                 
                 Spacer()
+                
+                
                 
             }
         }
