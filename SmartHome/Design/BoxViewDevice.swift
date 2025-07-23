@@ -42,14 +42,19 @@ struct BoxViewDevice: View {
            .padding(.horizontal, 20)
            .padding(.vertical, 12)
            .background(Color.white)
-           .cornerRadius(16)
-           .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
-           .overlay(
-               //  Rahmen
-               RoundedRectangle(cornerRadius: 16)
-                   .stroke(Color.purple, lineWidth: 1)
+           .clipShape(
+               .rect(
+                   topLeadingRadius: 20,
+                   bottomLeadingRadius: 5,
+                   bottomTrailingRadius: 20,
+                   topTrailingRadius: 5
+               )
            )
-           .frame(width: 350, height: 70)
+           .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+           
+          
+           .frame(width: 385
+                  , height: 70)
            .padding(5)
            .onTapGesture {
                onTap()

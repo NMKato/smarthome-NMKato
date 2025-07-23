@@ -90,7 +90,14 @@ struct HeaderSmartHomeView: View {
                }
             .frame(width: 385, height: 200)
             .background(Color.mainBackgroung)
-            .cornerRadius(8)
+            .clipShape(
+                .rect(
+                    topLeadingRadius: 0,
+                    bottomLeadingRadius: 20,
+                    bottomTrailingRadius: 20,
+                    topTrailingRadius: 0
+                )
+            )
             .shadow(radius: 4)
             
             

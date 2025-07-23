@@ -29,7 +29,7 @@ struct BodySmartHomeView: View {
                     )
                 }
                 
-                .padding()
+           //     .padding()
             }
         }
     }
