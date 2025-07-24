@@ -11,7 +11,7 @@ struct RoomView: View {
     @Binding var deviceList: [Devices]
     let selectedDeviceId: UUID
     
-//  ViewModel nur noch für Helper-Funktionen (nicht für State!)
+// ViewModel für Helper Funktionen
     @StateObject private var viewModel = RoomViewModel()
     
 // Device finden über ViewModel Helper
@@ -19,10 +19,11 @@ struct RoomView: View {
         viewModel.findDevice(with: selectedDeviceId, in: deviceList)
     }
     
-//  Device Index für direkte Bindings
+//Device Index für direkte Bindings
     private var deviceIndex: Int? {
         viewModel.findDeviceIndex(with: selectedDeviceId, in: deviceList)
     }
+    
     
     var body: some View {
         VStack(spacing: 20) {
@@ -32,16 +33,18 @@ struct RoomView: View {
                 
 // Titel mit Gerätename
                 Text(device.name)
+                    .foregroundColor(.white)
                     .font(.largeTitle)
                     .fontWeight(.bold)
                 
-// ViewModel für Text Logic verwenden
+//  ViewModel für Text Logic verwenden
                 Text(viewModel.subtitleText(for: device.type))
                     .font(.headline)
+                    .foregroundColor(.white)
                 
 // Hauptanzeige Box
                 VStack {
-// Device Properties direkt verwenden
+                    // SCHRITT 3e: Device Properties direkt verwenden (nicht ViewModel!)
                     Text(device.displayValue)
                         .font(.system(size: 48, weight: .light))
                         .frame(width: 190, height: 60)
@@ -56,10 +59,10 @@ struct RoomView: View {
                         )
                         .foregroundColor(.blue)
                     
-// Device Properties direkt verwenden
+ // Device Properties
                     Text(device.displayDescription)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.white)
                 }
                 .padding()
                 .background(Color.blue.opacity(0.1))
@@ -71,7 +74,7 @@ struct RoomView: View {
                 
 // Dynamische Steuerung basierend auf Gerätetyp
                 VStack(alignment: .leading, spacing: 10) {
-// ViewModel für Text-Logic verwenden
+                    // SCHRITT 3g: ViewModel für Text-Logic verwenden
                     Text(viewModel.controlTitle(for: device.type))
                         .font(.headline)
                     
@@ -81,10 +84,11 @@ struct RoomView: View {
 // Geräteinformationen
                 HStack {
                     Text("Gerätetyp:")
+                        .foregroundColor(.white)
                         .fontWeight(.medium)
                     Spacer()
                     Text(device.type)
-                        .foregroundColor(.blue)
+                        .foregroundColor(.white)
                         .fontWeight(.semibold)
                 }
                 .padding()
@@ -107,14 +111,6 @@ struct RoomView: View {
             Spacer()
         }
         .padding()
-        .onAppear {
-// Initialization von Device Properties
-            
-            if let device = selectedDevice, let index = deviceIndex {
-                // Lock State aus Device übernehmen (falls nötig für UI-Sync)
-                // Aber eigentlich nicht mehr nötig, da wir direkt Device Properties verwenden
-            }
-        }
         .background {
             Image("Smarthome01")
                 .resizable()
@@ -153,8 +149,7 @@ struct RoomView: View {
         }
     }
     
-// Licht Control mit direktem Device Binding
-    
+// Licht Control
     private func lightControlView(deviceIndex: Int) -> some View {
         VStack(spacing: 15) {
             VStack {
@@ -168,7 +163,7 @@ struct RoomView: View {
                         .foregroundColor(.blue)
                 }
                 
-// Direktes Binding an Device Property!
+
                 Slider(value: $deviceList[deviceIndex].lightTemperature, in: 2000...6000, step: 100)
                     .accentColor(viewModel.colorForTemperature(deviceList[deviceIndex].lightTemperature))
                     .background(
@@ -197,15 +192,22 @@ struct RoomView: View {
         }
     }
     
-// Heizung Control mit direktem Device Binding
-    
+// Heizung Control
     private func heatingControlView(deviceIndex: Int) -> some View {
         VStack(spacing: 15) {
-// Direktes Binding an Device Property!
-            
+
             Slider(value: $deviceList[deviceIndex].heatingTemperature, in: 6...35, step: 0.5)
-                .accentColor(.red)
-            
+                .accentColor(viewModel.colorForTemperature(deviceList[deviceIndex].heatingTemperature))
+                .background(
+                    LinearGradient(
+                        colors: [.blue, .red],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(height: 4)
+                    .cornerRadius(2)
+                )
+                    
             HStack {
                 Text("6°C")
                     .font(.caption2)
@@ -221,12 +223,11 @@ struct RoomView: View {
         .cornerRadius(8)
     }
     
-// Lock Control mit direktem Device Binding
-    
+    // SCHRITT 3m: Lock Control mit direktem Device Binding
     private func lockControlView(for deviceType: String, deviceIndex: Int) -> some View {
         HStack {
             Button(action: {
-//Direkte Device Property Änderung!
+                // SCHRITT 3n: Direkte Device Property Änderung!
                 deviceList[deviceIndex].lockState = false
                 deviceList[deviceIndex].isOn = false
             }) {
@@ -242,7 +243,7 @@ struct RoomView: View {
             }
             
             Button(action: {
-// Direkte Device Property Änderung !
+                // SCHRITT 3o: Direkte Device Property Änderung!
                 deviceList[deviceIndex].lockState = true
                 deviceList[deviceIndex].isOn = true
             }) {

@@ -13,14 +13,80 @@ struct MainPageView: View {
     @State private var selectedDeviceID: UUID? = nil
     @State private var viewMode: ViewMode = .compact
     @State private var navigationPath = NavigationPath()
-   
+    @State private var deviceToDelete: Devices? = nil
+    @State private var showDeleteConfirmation = false
+    @State private var isHeaderCollapsed = false
+    @State private var scrollOffset: CGFloat = 0
+    @State private var deviceToEdit: Devices? = nil
+    @State private var showEditSheet = false
+    @State private var editName: String = ""
+    @State private var editRoom: String = ""
     
     enum ViewMode {
         case compact    // BoxViewDevice (klein)
         case detailed   // RoomDeviceBox (groß)
     }
     
+    private func deleteDevice(_ device: Devices) {
+// Selection zurücksetzen
+        if let selectedID = selectedDeviceID,
+           selectedID == device.id {
+            selectedDeviceID = nil
+            viewMode = .compact
+        }
+        
+        
+        withAnimation(.easeInOut(duration: 0.3)) {
+            if let index = sharedDeviceList.firstIndex(where: { $0.id == device.id }) {
+                sharedDeviceList.remove(at: index)
+            }
+        }
+    }
     
+    
+    
+    private func confirmDelete(_ device: Devices) {
+        deviceToDelete = device
+        showDeleteConfirmation = true
+    }
+    
+    private func confirmEdit(_ device: Devices) {
+        deviceToEdit = device
+        editName = device.name
+        editRoom = device.room
+        showEditSheet = true
+    }
+    
+    private func editDevice() {
+        guard let deviceToEdit = deviceToEdit,
+              let index = sharedDeviceList.firstIndex(where: { $0.id == deviceToEdit.id }) else {
+            return
+        }
+        
+// Validation
+        let trimmedName = editName.trimmingCharacters(in: .whitespaces)
+        let trimmedRoom = editRoom.trimmingCharacters(in: .whitespaces)
+        
+        guard !trimmedName.isEmpty && !trimmedRoom.isEmpty else {
+            return
+        }
+        
+// Device updaten neues Device mit alter ID erstellen
+        var updatedDevice = deviceToEdit
+        updatedDevice = Devices(
+            name: trimmedName,
+            type: deviceToEdit.type,
+            room: trimmedRoom,
+            isOn: deviceToEdit.isOn
+        )
+        
+        // In der Liste ersetzen
+        sharedDeviceList[index] = updatedDevice
+        
+        // Sheet schließen
+        showEditSheet = false
+        self.deviceToEdit = nil
+    }
     var body: some View {
         NavigationStack(path: $navigationPath) {
             
@@ -28,6 +94,7 @@ struct MainPageView: View {
                 Color.dark01
                 Image("Smarthome01")
                     .resizable()
+                    .scaledToFill()
                     .ignoresSafeArea()
                 
                 VStack {
@@ -50,23 +117,42 @@ struct MainPageView: View {
                         .rect(
                             topLeadingRadius: 20,
                             bottomLeadingRadius: 0,
-                            bottomTrailingRadius: 0,
+                            bottomTrailingRadius: 20,
                             topTrailingRadius: 20
                         )
                     )
                     
-                    HeaderSmartHomeView(deviceList: $sharedDeviceList)
+                    if !isHeaderCollapsed {
+                        HeaderSmartHomeView(deviceList: $sharedDeviceList)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     
                     if viewMode == .compact {
-                        
-                        
                         BodySmartHomeView(
                             deviceList: $sharedDeviceList,
                             onDeviceSelect: { deviceID in
                                 selectedDeviceID = deviceID
-                                viewMode = .detailed  // Wechsel zur Detail Ansicht
+                                viewMode = .detailed
+                            },
+                            onDeviceDelete: {device in
+                                confirmDelete(device)
+                            },
+                            onDeviceEdit: { device in
+                                confirmEdit(device)
+                            },
+                            
+                            
+                            onScrollOffsetChange: { offset in
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    if sharedDeviceList.count > 0 && offset < 100 {
+                                        isHeaderCollapsed = true
+                                    } else if offset > 150 {
+                                        isHeaderCollapsed = false
+                                    }
+                                }
                             }
                         )
+                        
                         
                     } else {
                         
@@ -95,8 +181,9 @@ struct MainPageView: View {
                             // ScrollView für große Boxen
                             
                             VStack(spacing: 20) {
-                                ForEach(Array(sharedDeviceList.enumerated()), id: \.offset) { index, device in
-                                    if selectedDeviceID == device.id {
+                                ForEach(sharedDeviceList, id: \.id) { device in
+                                    if selectedDeviceID == device.id,
+                                       let index = sharedDeviceList.firstIndex(where: { $0.id == device.id }) {
                                         RoomDeviceBox(
                                             device: $sharedDeviceList[index],
                                             isSelected: true
@@ -115,51 +202,35 @@ struct MainPageView: View {
                     
                     Spacer()
                 }
-                
-            }
-            VStack(alignment: .center) {
-                HStack {
-                    
-                    Text("Design your Life")
-                        .font(.callout)
-                    
-                    
-                    Spacer()
-                    
-                    NavigationLink(value: selectedDeviceID) {
-                        Text("Room View")
-                            .font(.title3)
-                            .shadow(radius: 3)
-                            .foregroundColor(.white)
-                            .padding(5)
-                            .frame(width:160,height: 40)
-                            .background(selectedDeviceID != nil ? Color.mainBackgroung : Color.gray)
-                            .cornerRadius(20)
-                            .shadow(radius: 4)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(selectedDeviceID != nil ? Color.blue : Color.mainBackgroung, lineWidth: 1.5)
-                        )
+                if isHeaderCollapsed {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button(action: {
+                                withAnimation(.easeInOut(duration: 0.4)) {
+                                    isHeaderCollapsed = false
+                                }
+                            }) {
+                                Image(systemName: "plus.square.fill")
+                                    .font(.title2)
+                                    .foregroundColor(.blue)
+                                    .frame(width: 25, height: 25)
+                                    .background(Color.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 15))
+                                    .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
+                            }
+                            .padding(.trailing, 20)
+                            .padding(.top, 15)
+                        }
+                        Spacer()
                     }
-                    .disabled(selectedDeviceID == nil)
-                        
-                    
                 }
-                .padding()
                 
                 
             }
-            .frame(width:385, height: 80 )
-            .background()
-            .clipShape(
-                .rect(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: 20,
-                    bottomTrailingRadius: 20,
-                    topTrailingRadius: 0
-                )
-            )
+            
+            
+            
             
             .navigationDestination(for: UUID.self) { deviceID in
                 RoomView(
@@ -169,9 +240,42 @@ struct MainPageView: View {
             }
             
         }
+        .alert("Gerät löschen", isPresented: $showDeleteConfirmation) {
+            
+            Button("Abbrechen", role: .cancel) {
+                deviceToDelete = nil
+            }
+            
+            
+            Button("Löschen", role: .destructive) {
+                if let device = deviceToDelete {
+                    deleteDevice(device)
+                }
+                deviceToDelete = nil
+            }
+            
+        } message: {
+            if let device = deviceToDelete {
+                Text("Möchten Sie `\(device.name)` wirklich löschen? Diese Aktion kann nicht rückgangig gemacht werden!")
+            }
+        }
+        .sheet(isPresented: $showEditSheet) {
+          
+            VStack {
+                Text("Gerät bearbeiten")
+                TextField("Name", text: $editName)
+                TextField("Raum", text: $editRoom)
+                Button("Speichern") {
+                    editDevice()
+                }
+            }
+            .padding()
+        }
     }
     
+    
 }
+
 
 #Preview {
     MainPageView()

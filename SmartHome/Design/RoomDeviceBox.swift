@@ -20,13 +20,14 @@ struct RoomDeviceBox: View {
             HStack {
                 
 // Icon mit Status Ring
+                
                 ZStack {
-                    Circle()
+                    RoundedRectangle(cornerRadius: 15)
                         .fill(device.isOn ? device.iconData.color.opacity(0.2) : Color.gray.opacity(0.15))
                         .frame(width: 50, height: 50)
                     
                     if device.isOn {
-                        Circle()
+                        RoundedRectangle(cornerRadius: 15)
                             .stroke(device.iconData.color, lineWidth: 2)
                             .frame(width: 54, height: 54)
                     }
@@ -56,13 +57,18 @@ struct RoomDeviceBox: View {
                     .scaleEffect(0.9)
             }
             
-// MODERNE DISPLAY SECTION
+ // MODERNE DISPLAY SECTION
             VStack(spacing: 8) {
-// Schwarze Display Box mit dynamischem Wert
-                Text(getDisplayValue(for: device))
+//  device.displayValue verwenden
+                Text(device.displayValue)
                     .font(.system(size: 28, weight: .light))
                     .frame(width: 280, height: 60)
-                    .background(Color.black)
+                    .background(LinearGradient(
+                        gradient: Gradient(colors: [Color(red: 30/255, green: 30/255, blue: 30/255), Color(red: 45/255, green: 45/255, blue: 50/255)]), //Display design color
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ))
+              
                     .clipShape(
                         .rect(
                             topLeadingRadius: 20,
@@ -71,13 +77,18 @@ struct RoomDeviceBox: View {
                             topTrailingRadius: 5
                         )
                     )
+                
+                
                     .foregroundColor(.blue)
                 
-                Text(getDisplayDescription(for: device))
+                
+ // device.displayDescription
+                Text(device.displayDescription)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(.white)
             }
             .padding(.vertical, 8)
+            .frame(width: 290,height: 95)
             .background(Color.blue.opacity(0.1))
             .cornerRadius(12)
             .overlay(
@@ -85,7 +96,8 @@ struct RoomDeviceBox: View {
                     .stroke(Color.blue.opacity(0.3), lineWidth: 1.0)
             )
             
-// Details section Nur wenn ausgewählt
+            
+// Details Selection Nur wenn ausgewählt
             if isSelected {
                 VStack(alignment: .leading, spacing: 12) {
                     Divider()
@@ -97,7 +109,7 @@ struct RoomDeviceBox: View {
                         detailRow(icon: "cube", title: "Typ", value: device.type)
                         detailRow(icon: "location", title: "Raum", value: device.room)
                         
-    // Status Row
+// Status Row
                         HStack {
                             Image(systemName: "power")
                                 .font(.caption)
@@ -108,7 +120,7 @@ struct RoomDeviceBox: View {
                                 .font(.caption)
                                 .foregroundColor(.gray)
                             
- // Status Badge
+// Status Badge
                             HStack(spacing: 4) {
                                 Circle()
                                     .fill(device.isOn ? .green : .red)
@@ -119,34 +131,52 @@ struct RoomDeviceBox: View {
                                     .fontWeight(.medium)
                                     .foregroundColor(device.isOn ? .green : .red)
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 0)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
                             .background(
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(device.isOn ? .green.opacity(0.15) : .red.opacity(0.15))
                             )
-                            
                             Spacer()
+                            NavigationLink(value: device.id) {
+                                Text("Room View")
+                                    .font(.caption)
+                                    .fontWeight(.medium)
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(Color.blue)
+                                    .cornerRadius(8)
+                            }
                         }
+      
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(20)
-        .frame(width: 350, height: isSelected ? 300 : 220)
+        .frame(width: 350, height: isSelected ? 320 : 220)
         .background(
-            
-// SCHWARZER HINTERGRUND FÜR DIE GANZE BOX
-            
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color.black)
+                .fill(
+                    LinearGradient(
+                        gradient: Gradient(colors: [
+                            Color(red: 18/255, green: 18/255, blue: 18/255), // Tiefes Schwarz-Anthrazit
+                            Color(red: 38/255, green: 38/255, blue: 45/255)  // Kühler Graphitton
+                        ]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing  // gradient für Schwarten hintergrund
+                    )
+                )
         )
+        
+        .shadow(color: Color.black.opacity(0.2), radius: 5, x: 0, y: 4) //schatten für display (verdeckt leicht das gelb)
         .overlay(
             RoundedRectangle(cornerRadius: 20)
                 .stroke(
                     isSelected ? device.iconData.color : (device.isOn ? device.iconData.color.opacity(0.6) : Color.gray.opacity(0.3)),
-                    lineWidth: isSelected ? 3 : (device.isOn ? 2 : 1)
+                    lineWidth: isSelected ? 1.5 : (device.isOn ? 2 : 1)
                 )
         )
         .shadow(color: device.isOn ? device.iconData.color.opacity(0.3) : .black.opacity(0.2), radius: 12, x: 0, y: 6)
@@ -155,38 +185,6 @@ struct RoomDeviceBox: View {
         )
         .animation(.easeInOut(duration: 0.3), value: isSelected)
         .animation(.easeInOut(duration: 0.2), value: device.isOn)
-    }
-    
-    // MARK: - Display Logic Functions
-    
-    private func getDisplayValue(for device: Devices) -> String {
-        switch device.type {
-        case "Licht":
-            return "3000K"  // Default Farbtemperatur
-        case "Heizung":
-            return "20.5°C"  // Default Temperatur
-        case "Türschloss":
-            return device.isOn ? "🔓" : "🔒"
-        case "Garage":
-            return device.isOn ? "⬆️" : "⬇️"
-        default:
-            return "---"
-        }
-    }
-    
-    private func getDisplayDescription(for device: Devices) -> String {
-        switch device.type {
-        case "Licht":
-            return "Farbtemperatur"
-        case "Heizung":
-            return "Zieltemperatur"
-        case "Türschloss":
-            return device.isOn ? "Aufgeschlossen" : "Verschlossen"
-        case "Garage":
-            return device.isOn ? "Geöffnet" : "Geschlossen"
-        default:
-            return "Status"
-        }
     }
     
     private func detailRow(icon: String, title: String, value: String) -> some View {
@@ -208,13 +206,20 @@ struct RoomDeviceBox: View {
             Spacer()
         }
     }
+    
+    
 }
 
 #Preview {
     VStack(spacing: 20) {
-
+// Preview mit verschiedenen Gerätetypen
         RoomDeviceBox(
             device: .constant(Devices(name: "Tischlampe", type: "Licht", room: "Wohnzimmer", isOn: true)),
+            isSelected: true
+        )
+        
+        RoomDeviceBox(
+            device: .constant(Devices(name: "Heizung", type: "Heizung", room: "Schlafzimmer", isOn: false)),
             isSelected: true
         )
     }

@@ -11,8 +11,8 @@ struct BoxViewDevice: View {
    
     @Binding var device: Devices
     let onTap: () -> Void
-   //     let item: BoxViewDevice
-        
+// let item: BoxViewDevice
+    
     var body: some View {
            HStack(spacing: 15) {
                // Icon links
@@ -21,7 +21,7 @@ struct BoxViewDevice: View {
                    .font(.title2)
                    .frame(width: 30)
                
-               // Text in der Mitte
+// Text in der Mitte
                VStack(alignment: .leading, spacing: 2) {
                    Text(device.name)
                        .font(.headline)
@@ -35,7 +35,7 @@ struct BoxViewDevice: View {
                
                Spacer()
                
-               // Toggle Switch rechts
+// Toggle Switch rechts
                Toggle("", isOn: $device.isOn)
                    .scaleEffect(0.8)
            }
@@ -55,7 +55,7 @@ struct BoxViewDevice: View {
           
            .frame(width: 385
                   , height: 70)
-           .padding(5)
+           .padding(-8)
            .onTapGesture {
                onTap()
            }
