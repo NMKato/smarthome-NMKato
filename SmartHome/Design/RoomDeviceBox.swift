@@ -215,7 +215,7 @@ struct RoomDeviceBox: View {
 // Preview mit verschiedenen Gerätetypen
         RoomDeviceBox(
             device: .constant(Devices(name: "Tischlampe", type: "Licht", room: "Wohnzimmer", isOn: true)),
-            isSelected: true
+            isSelected: false
         )
         
         RoomDeviceBox(
