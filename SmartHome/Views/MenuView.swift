@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct MenuView: View {
+    @State private var sharedDeviceList: [Devices] = []
     
     init() {
         
@@ -22,7 +23,7 @@ struct MenuView: View {
     var body: some View {
         TabView {
             // Tab 1: Home
-            MainPageView()
+            MainPageView(deviceList: $sharedDeviceList)
                 .tabItem {
                     Image(systemName: "house.fill")
                     Text("Home")
@@ -30,7 +31,7 @@ struct MenuView: View {
                 .tag(0)
             
             // Tab 2: Räume
-            RoomsView()
+            RoomsView(deviceList: $sharedDeviceList)
                 .tabItem {
                     Image(systemName: "building.2.fill")
                     Text("Räume")

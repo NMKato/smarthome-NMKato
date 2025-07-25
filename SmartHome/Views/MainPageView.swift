@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MainPageView: View {
     
-    @State private var sharedDeviceList: [Devices] = []
+    @Binding var deviceList: [Devices]
     @State private var selectedDeviceID: UUID? = nil
     @State private var viewMode: ViewMode = .compact
     @State private var navigationPath = NavigationPath()
@@ -37,8 +37,8 @@ struct MainPageView: View {
         
         
         withAnimation(.easeInOut(duration: 0.3)) {
-            if let index = sharedDeviceList.firstIndex(where: { $0.id == device.id }) {
-                sharedDeviceList.remove(at: index)
+            if let index = deviceList.firstIndex(where: { $0.id == device.id }) {
+                deviceList.remove(at: index)
             }
         }
     }
@@ -59,7 +59,7 @@ struct MainPageView: View {
     
     private func editDevice() {
         guard let deviceToEdit = deviceToEdit,
-              let index = sharedDeviceList.firstIndex(where: { $0.id == deviceToEdit.id }) else {
+              let index = deviceList.firstIndex(where: { $0.id == deviceToEdit.id }) else {
             return
         }
         
@@ -81,7 +81,7 @@ struct MainPageView: View {
         )
         
         // In der Liste ersetzen
-        sharedDeviceList[index] = updatedDevice
+        deviceList[index] = updatedDevice
         
         // Sheet schließen
         showEditSheet = false
@@ -123,13 +123,13 @@ struct MainPageView: View {
                     )
                     
                     if !isHeaderCollapsed {
-                        HeaderSmartHomeView(deviceList: $sharedDeviceList)
+                        HeaderSmartHomeView(deviceList: $deviceList)
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     
                     if viewMode == .compact {
                         BodySmartHomeView(
-                            deviceList: $sharedDeviceList,
+                            deviceList: $deviceList,
                             onDeviceSelect: { deviceID in
                                 selectedDeviceID = deviceID
                                 viewMode = .detailed
@@ -144,7 +144,7 @@ struct MainPageView: View {
                             
                             onScrollOffsetChange: { offset in
                                 withAnimation(.easeInOut(duration: 0.3)) {
-                                    if sharedDeviceList.count > 0 && offset < 100 {
+                                    if deviceList.count > 0 && offset < 100 {
                                         isHeaderCollapsed = true
                                     } else if offset > 150 {
                                         isHeaderCollapsed = false
@@ -181,11 +181,11 @@ struct MainPageView: View {
                             // ScrollView für große Boxen
                             
                             VStack(spacing: 20) {
-                                ForEach(sharedDeviceList, id: \.id) { device in
+                                ForEach(deviceList, id: \.id) { device in
                                     if selectedDeviceID == device.id,
-                                       let index = sharedDeviceList.firstIndex(where: { $0.id == device.id }) {
+                                       let index = deviceList.firstIndex(where: { $0.id == device.id }) {
                                         RoomDeviceBox(
-                                            device: $sharedDeviceList[index],
+                                            device: $deviceList[index],
                                             isSelected: true
                                         )
                                         .onTapGesture {
@@ -234,7 +234,7 @@ struct MainPageView: View {
             
             .navigationDestination(for: UUID.self) { deviceID in
                 RoomView(
-                    deviceList: $sharedDeviceList,
+                    deviceList: $deviceList,
                     selectedDeviceId: deviceID
                 )
             }
@@ -260,17 +260,26 @@ struct MainPageView: View {
             }
         }
         .sheet(isPresented: $showEditSheet) {
+            
           
             VStack {
                 Text("Gerät bearbeiten")
+                
                 TextField("Name", text: $editName)
+                    .textFieldStyle(.roundedBorder)
                 TextField("Raum", text: $editRoom)
+                    .textFieldStyle(.roundedBorder)
                 Button("Speichern") {
                     editDevice()
                 }
             }
+            
             .padding()
+            .background(Color.mainBackgroung)
+            .frame(width: 385, height: .infinity)
+            .cornerRadius(20)
         }
+        
     }
     
     
@@ -278,6 +287,9 @@ struct MainPageView: View {
 
 
 #Preview {
-    MainPageView()
+    MainPageView(deviceList: .constant([
+        Devices(name: "Test Licht", type: "Licht", room: "Wohnzimmer", isOn: true),
+        Devices(name: "Test Heizung", type: "Heizung", room: "Wohnzimmer", isOn: false)
+    ]))
+    
 }
-

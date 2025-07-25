@@ -8,23 +8,69 @@
 import SwiftUI
 
 struct RoomsView: View {
+    @Binding var deviceList: [Devices]
+    
+    private var roomGroups: [RoomDeviceGroup] {
+        return RoomGroupingHelper.groupDevicesByRoomAndType(deviceList)
+    }
+    
     var body: some View {
-        NavigationView {
-            VStack {
-                Text("Räume Übersicht")
-                    .font(.title)
+        
+        ZStack {
+            
+           
+           
+            
+            NavigationView {
+                
+                ScrollView {
+                    
+                    LazyVStack(spacing: 16) {
+                        
+                        ForEach(roomGroups, id: \.room) { group in
+                            MultiRoomBox(
+                                group: group,
+                                onToggle: { isOn in
+                                    toggleAllDevicesInGroup(group, isOn: isOn)
+                                }
+                            )
+                        }
+                    }
                     .padding()
+                }
                 
-                Text("Hier kommen alle Räume hin")
-                    .foregroundColor(.gray)
+                .navigationTitle("Multi-Rooms Ein/Aus")
+                .font(.title2)
+                .foregroundStyle(.white)
+                .background(Image("Smarthome01")
+                    .resizable()
+                    .ignoresSafeArea()
+                    .scaledToFill()
+                    
+                )
                 
-                Spacer()
+                
+                
             }
-            .navigationTitle("Räume")
+          
+            
+        }
+       
+       
+    }
+    
+    private func toggleAllDevicesInGroup(_ group: RoomDeviceGroup, isOn: Bool) {
+        
+// Alle Geräte in der Gruppe umschalten
+        
+        for device in group.devices {
+            if let index = deviceList.firstIndex(where: { $0.id == device.id }) {
+                deviceList[index].isOn = isOn
+            }
         }
     }
 }
 
 #Preview {
-    RoomsView()
+    RoomsView(deviceList: .constant([]))
 }

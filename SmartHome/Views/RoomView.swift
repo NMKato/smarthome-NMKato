@@ -11,10 +11,10 @@ struct RoomView: View {
     @Binding var deviceList: [Devices]
     let selectedDeviceId: UUID
     
-// ViewModel für Helper Funktionen
+// ViewModel für Helper funktionen
     @StateObject private var viewModel = RoomViewModel()
     
-// Device finden über ViewModel Helper
+//Device finden über ViewModel Helper
     private var selectedDevice: Devices? {
         viewModel.findDevice(with: selectedDeviceId, in: deviceList)
     }
@@ -44,7 +44,7 @@ struct RoomView: View {
                 
 // Hauptanzeige Box
                 VStack {
-                    // SCHRITT 3e: Device Properties direkt verwenden (nicht ViewModel!)
+//  Device Properties direkt verwenden
                     Text(device.displayValue)
                         .font(.system(size: 48, weight: .light))
                         .frame(width: 190, height: 60)
@@ -94,6 +94,15 @@ struct RoomView: View {
                 .padding()
                 .background(Color.green.opacity(0.1))
                 .cornerRadius(8)
+             
+                
+                Image(largeImageForDeviceType(device.type))
+                    .resizable()
+                    .frame(width: 360,height: 220)
+                    .scaledToFill()
+                    .cornerRadius(20)
+                    .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                    .padding(.horizontal)
                 
             } else {
 // Fallback wenn Gerät nicht gefunden
@@ -118,6 +127,8 @@ struct RoomView: View {
                 .ignoresSafeArea()
         }
     }
+    
+    
     
     // MARK: - Control Views
     
@@ -223,11 +234,11 @@ struct RoomView: View {
         .cornerRadius(8)
     }
     
-    // SCHRITT 3m: Lock Control mit direktem Device Binding
+// Lock Control
     private func lockControlView(for deviceType: String, deviceIndex: Int) -> some View {
         HStack {
             Button(action: {
-                // SCHRITT 3n: Direkte Device Property Änderung!
+//  Direkte Device Property
                 deviceList[deviceIndex].lockState = false
                 deviceList[deviceIndex].isOn = false
             }) {
@@ -243,7 +254,7 @@ struct RoomView: View {
             }
             
             Button(action: {
-                // SCHRITT 3o: Direkte Device Property Änderung!
+//  Direkte Device Property
                 deviceList[deviceIndex].lockState = true
                 deviceList[deviceIndex].isOn = true
             }) {
@@ -261,6 +272,21 @@ struct RoomView: View {
         .padding()
         .background(Color.gray.opacity(0.1))
         .cornerRadius(8)
+    }
+    
+    private func largeImageForDeviceType(_ type: String) -> String {
+        switch type {
+        case "Licht":
+            return "RoomViewLight"
+        case "Heizung":
+            return "RoomViewHeizung"
+        case "Türschloss":
+            return "RoomViewTürschloss"
+        case "Garage":
+            return "RoomViewGarage"
+        default:
+            return "Smarthome01"     
+        }
     }
 }
 
