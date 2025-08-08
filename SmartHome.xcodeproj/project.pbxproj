@@ -6,7 +6,12 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6A6E923F2E4677CC00E49E16 /* ReadMe.md in Resources */ = {isa = PBXBuildFile; fileRef = 6A6E923E2E4677CC00E49E16 /* ReadMe.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		6A6E923E2E4677CC00E49E16 /* ReadMe.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ReadMe.md; sourceTree = "<group>"; };
 		CE75F21F2C8B1486001AD0A3 /* SmartHome.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -28,6 +33,7 @@
 		CE75F2162C8B1486001AD0A3 = {
 			isa = PBXGroup;
 			children = (
+				6A6E923E2E4677CC00E49E16 /* ReadMe.md */,
 				12A929192D96AB90000BB331 /* SmartHome */,
 				CE75F2202C8B1486001AD0A3 /* Products */,
 			);
@@ -102,6 +108,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A6E923F2E4677CC00E49E16 /* ReadMe.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
